@@ -1,76 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>My GitHub Commits</title>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f4f7;
-      padding: 30px;
-      color: #222;
-    }
-    .card {
-      background: #fff;
-      padding: 20px;
-      border-radius: 14px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
-      display: flex;
-      gap: 20px;
-    }
-    .avatar {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-    }
-    .msg {
-      font-size: 18px;
-      margin: 0;
-    }
-    .meta {
-      color: #666;
-      margin-top: 4px;
-      font-size: 14px;
-    }
-    a {
-      color: #0070f3;
-      text-decoration: none;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>My GitHub Repositories</title>
+<style>
+body { font-family: Arial; background:#eef1f5; padding:30px; }
+.repo-card {
+  padding:20px; background:white; border-radius:12px;
+  margin-bottom:15px; box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  cursor:pointer;
+}
+.repo-card:hover { transform:scale(1.02); transition:.2s; }
+h2 { margin:0; }
+</style>
 </head>
 
 <body>
 
-<h1>Latest Commits 🚀</h1>
-<div id="commits"></div>
+<h1>My Repositories 🚀</h1>
+<div id="repos"></div>
 
 <script>
-const username = "Boburjon2142";
-const repo = "artar";  // Hozir ARTAR commitlarini oladi
-
-fetch(`https://api.github.com/repos/${username}/${repo}/commits`)
-  .then(res => res.json())
-  .then(data => {
-    const box = document.getElementById("commits");
-
-    data.forEach(c => {
-      const msg = c.commit.message;
-      const author = c.commit.author.name;
-      const date = new Date(c.commit.author.date).toLocaleString();
-      const url = c.html_url;
-      const avatar = c.author?.avatar_url ?? "https://github.com/github.png";
-
+fetch("https://api.github.com/users/Boburjon2142/repos")
+  .then(r => r.json())
+  .then(list => {
+    const box = document.getElementById("repos");
+    list.forEach(repo => {
       box.innerHTML += `
-        <div class="card">
-          <img src="${avatar}" class="avatar">
-          <div>
-            <p class="msg">${msg}</p>
-            <p class="meta">👤 ${author} | 📅 ${date}</p>
-            <a href="${url}" target="_blank">View Commit →</a>
-          </div>
+        <div class="repo-card" onclick="location.href='repo.html?name=${repo.name}'">
+          <h2>${repo.name}</h2>
+          <p>${repo.description ?? "No description"}</p>
+          <small>Updated: ${new Date(repo.updated_at).toLocaleString()}</small>
         </div>
       `;
     });
